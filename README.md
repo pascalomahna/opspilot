@@ -483,6 +483,69 @@ unintentional disclosure of sensitive information.
 Request durations measure processing time until a response is available,
 not the complete transmission time of streaming responses.
 
+### Request Correlation IDs
+
+OpsPilot generates a unique UUID v4 for each incoming HTTP request.
+
+The request ID is:
+
+- Bound to the current execution context using Python context variables.
+- Automatically included in structured application logs within the request context.
+- Returned to the client via the `X-Request-ID` response header.
+- Available in the request state for exception handling.
+
+Client-supplied request IDs are ignored to ensure that identifiers
+are generated and controlled by the application.
+
+#### Example
+
+```bash
+curl -i http://localhost:8000/health
+```
+
+Response header:
+
+```http
+X-Request-ID: 60aafe14-cde0-4f4f-be65-b5557e6bb4cd
+```
+
+Corresponding log entry:
+
+```json
+{
+    "method": "GET",
+    "path": "/health",
+    "status_code": 200,
+    "duration_ms": 17.51,
+    "event": "http_request_completed",
+    "request_id": "60aafe14-cde0-4f4f-be65-b5557e6bb4cd",
+    "level": "info",
+    "timestamp": "2026-12-27T17:37:24.789861Z"
+}
+```
+
+Request IDs enable correlation between HTTP responses and application
+logs, simplifying troubleshooting and incident investigation.
+
+#### Error Handling
+
+Unhandled exceptions are processed by a global exception handler.
+The client receives a generic HTTP 500 JSON response containing no
+internal exception details, together with the request ID header.
+
+#### Context Isolation
+
+Context variables isolate request IDs between concurrent requests.
+The previous request ID context is restored after request processing,
+including when an exception occurs.
+
+Integration tests verify request ID generation, response headers,
+log correlation, error handling, concurrent request isolation
+and context restoration.
+
+Request correlation currently operates within OpsPilot.
+Cross-service distributed tracing is not yet implemented.
+
 ## Code Quality
 
 Run the standard local quality checks:

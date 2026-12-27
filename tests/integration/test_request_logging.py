@@ -4,7 +4,7 @@ import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from opspilot.api.middleware import log_requests
+from opspilot.api.middleware.request_logging import log_requests
 
 
 @pytest.fixture
@@ -25,7 +25,7 @@ def logging_app() -> FastAPI:
 
 def test_successful_request_logging(logging_app: FastAPI) -> None:
     with (
-        patch("opspilot.api.middleware.logger") as logger,
+        patch("opspilot.api.middleware.request_logging.logger") as logger,
         TestClient(logging_app) as client,
     ):
         response = client.post(
@@ -55,7 +55,7 @@ def test_successful_request_logging(logging_app: FastAPI) -> None:
 
 def test_unmatched_request_logging(logging_app: FastAPI) -> None:
     with (
-        patch("opspilot.api.middleware.logger") as logger,
+        patch("opspilot.api.middleware.request_logging.logger") as logger,
         TestClient(logging_app) as client,
     ):
         response = client.get("/nonexistent")
@@ -75,7 +75,7 @@ def test_unmatched_request_logging(logging_app: FastAPI) -> None:
 
 def test_failed_request_logging(logging_app: FastAPI) -> None:
     with (
-        patch("opspilot.api.middleware.logger") as logger,
+        patch("opspilot.api.middleware.request_logging.logger") as logger,
         TestClient(
             logging_app,
             raise_server_exceptions=False,
