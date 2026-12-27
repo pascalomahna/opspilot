@@ -2,8 +2,10 @@ import structlog
 from fastapi import FastAPI
 
 from opspilot.api.applications import router as applications_router
+from opspilot.api.exception_handlers import handle_unexpected_error
 from opspilot.api.incidents import router as incidents_router
-from opspilot.api.middleware import log_requests
+from opspilot.api.middleware.request_id import RequestIdMiddleware
+from opspilot.api.middleware.request_logging import log_requests
 from opspilot.logging import configure_logging
 from opspilot.settings import settings
 
@@ -15,6 +17,11 @@ app = FastAPI(
 app.include_router(incidents_router)
 app.include_router(applications_router)
 app.middleware("http")(log_requests)
+app.add_middleware(RequestIdMiddleware)
+app.add_exception_handler(
+    Exception,
+    handle_unexpected_error,
+)
 
 
 @app.get("/health", tags=["health"])
