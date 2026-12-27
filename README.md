@@ -417,6 +417,72 @@ tests/
 
 ---
 
+## Logging
+
+OpsPilot uses structured JSON logging with [structlog](https://www.structlog.org/)
+and Python's standard logging library.
+
+### Features
+
+- Centralized logging configuration
+- JSON-formatted logs written to STDOUT
+- UTC timestamps in ISO 8601 format
+- Configurable log levels
+- Unified application and Uvicorn logging
+- HTTP request logging through FastAPI middleware
+- Request processing duration
+- Exception classification
+
+### Configuration
+
+The log level is configured through the `LOG_LEVEL` environment variable.
+
+| Variable | Default | Supported values |
+|---|---|---|
+| `LOG_LEVEL` | `INFO` | `DEBUG`, `INFO`, `WARNING`, `ERROR`, `CRITICAL` |
+
+Example:
+
+```bash
+LOG_LEVEL=DEBUG uv run uvicorn opspilot.main:app
+```
+
+Invalid log levels are rejected during application startup.
+
+### Example log event
+
+```json
+{
+  "timestamp": "2026-12-27T12:00:00.000000Z",
+  "level": "info",
+  "event": "http_request_completed",
+  "method": "GET",
+  "path": "/incidents/{incident_id}",
+  "status_code": 200,
+  "duration_ms": 12.45
+}
+```
+
+### Security considerations
+
+Request logging follows the principle of data minimization.
+
+- Request and response bodies are not logged.
+- Authorization headers and query parameters are not logged.
+- Route templates are preferred over actual request paths.
+- Unmatched routes are logged as `unmatched`.
+- Raw exception details are removed from structured logs.
+- The default Uvicorn access logger is disabled.
+
+The current implementation does not provide generic secret redaction
+for arbitrary log messages.
+
+Full stack traces are deliberately omitted to reduce the risk of
+unintentional disclosure of sensitive information.
+
+Request durations measure processing time until a response is available,
+not the complete transmission time of streaming responses.
+
 ## Code Quality
 
 Run the standard local quality checks:
